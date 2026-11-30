@@ -7,6 +7,15 @@ import RecommendationsPanel from './components/RecommendationsPanel.jsx';
 import ShowingsPanel from './components/ShowingsPanel.jsx';
 
 const riskLabels = { good: 'Good outlook', caution: 'Some caution', poor: 'Weather risk' };
+const CITY_STORAGE_KEY = 'showing-planner-city';
+
+function getSavedCity() {
+  try {
+    return window.localStorage.getItem(CITY_STORAGE_KEY) || 'Toronto';
+  } catch {
+    return 'Toronto';
+  }
+}
 
 function formatDate(date) {
   return new Intl.DateTimeFormat('en-CA', {
@@ -57,7 +66,7 @@ function ForecastCard({ day, units, featured = false }) {
 
 function PlannerPage() {
   const [cities, setCities] = useState([]);
-  const [city, setCity] = useState('Toronto');
+  const [city, setCity] = useState(getSavedCity);
   const [forecast, setForecast] = useState(null);
   const [loadingCities, setLoadingCities] = useState(true);
   const [loadingForecast, setLoadingForecast] = useState(true);
@@ -71,7 +80,16 @@ function PlannerPage() {
     setLoadingCities(true);
     setCityError('');
     api.getCached('/weather/cities', {}, 24 * 60 * 60 * 1000)
-      .then(({ data }) => { if (active) setCities(data.data); })
+      .then(({ data }) => {
+        if (!active) return;
+        const availableCities = data.data || [];
+        setCities(availableCities);
+        setCity((current) => {
+          if (availableCities.some((item) => item.name === current)) return current;
+          const fallback = availableCities.find((item) => item.name === 'Toronto') || availableCities[0];
+          return fallback?.name || '';
+        });
+      })
       .catch(() => { if (active) setCityError('We could not load the city list. Please try again.'); })
       .finally(() => { if (active) setLoadingCities(false); });
     return () => { active = false; };
@@ -94,6 +112,14 @@ function PlannerPage() {
 
   const currentForecast = forecast?.city === city ? forecast : null;
   const today = currentForecast?.daily?.[0];
+  function selectCity(name) {
+    setCity(name);
+    try {
+      window.localStorage.setItem(CITY_STORAGE_KEY, name);
+    } catch {
+      // City selection still works for this session when browser storage is unavailable.
+    }
+  }
   function refreshForecast() {
     api.invalidateCache('/weather');
     api.invalidateCache('/recommendations');
@@ -112,7 +138,7 @@ function PlannerPage() {
               <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">Weather-led planning for your next showing.</p>
             </div>
           </div>
-          <CitySelector cities={cities} city={city} onChange={setCity} disabled={loadingCities || cities.length === 0} />
+          <CitySelector cities={cities} city={city} onChange={selectCity} disabled={loadingCities || cities.length === 0} />
         </header>
 
         <section className="relative isolate overflow-hidden rounded-[2rem] bg-[#18342f] p-6 text-white shadow-[0_18px_50px_-32px_rgba(24,52,47,0.75)] sm:p-9" aria-live="polite">
@@ -174,7 +200,7 @@ function PlannerPage() {
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">A week at a glance</p>
               <h2 id="forecast-heading" className="mt-1 text-2xl font-semibold tracking-tight">The forecast</h2>
             </div>
-            <p className="rounded-full border border-stone-200 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-500 sm:text-xs">Toronto local time</p>
+            <p className="rounded-full border border-stone-200 bg-white/80 px-3 py-1.5 text-[11px] font-medium text-slate-500 sm:text-xs">{city} local time</p>
           </div>
           {loadingForecast && !currentForecast ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Loading weekly forecast">

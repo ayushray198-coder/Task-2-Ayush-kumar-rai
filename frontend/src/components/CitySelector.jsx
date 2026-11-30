@@ -93,23 +93,26 @@ export default function CitySelector({
         <ChevronDown size={16} className={`shrink-0 text-slate-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && <div className="city-menu-enter absolute left-0 top-full mt-2 w-full min-w-[15rem] origin-top-left rounded-2xl border border-stone-200 bg-white p-2 shadow-[0_20px_55px_-24px_rgba(26,41,36,0.3)] ring-1 ring-black/[0.03]">
-        <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Greater Toronto Area</p>
+        <p className="px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">Available cities</p>
         <ul id={listboxId} role="listbox" aria-label="Available cities" className="space-y-1">
           {options.map((item, index) => {
             const selected = item.name === city;
             const active = index === activeIndex;
-            return <li
-              id={`${id}-city-option-${index}`}
-              key={item.name}
-              role="option"
-              aria-selected={selected}
-              onMouseEnter={() => setActiveIndex(index)}
-              onClick={() => chooseCity(item.name)}
-              className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm transition ${selected ? 'bg-[#edf4ef] font-semibold text-[#18342f]' : active ? 'bg-[#faf7f0] font-medium text-slate-900' : 'text-slate-700 hover:bg-[#faf7f0]'}`}
-            >
-              <span className={`h-1.5 w-1.5 rounded-full ${selected ? 'bg-emerald-700' : 'bg-stone-300'}`} />
-              <span className="flex-1">{item.name}</span>
-              {selected && <Check size={16} className="text-emerald-800" aria-hidden="true" />}
+            return <li key={item.name}>
+              <button
+                id={`${id}-city-option-${index}`}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => chooseCity(item.name)}
+                className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left text-sm transition ${selected ? 'bg-[#edf4ef] font-semibold text-[#18342f]' : active ? 'bg-[#faf7f0] font-medium text-slate-900' : 'text-slate-700 hover:bg-[#faf7f0]'}`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${selected ? 'bg-emerald-700' : 'bg-stone-300'}`} />
+                <span className="flex-1">{item.name}</span>
+                {selected && <Check size={16} className="text-emerald-800" aria-hidden="true" />}
+              </button>
             </li>;
           })}
         </ul>
