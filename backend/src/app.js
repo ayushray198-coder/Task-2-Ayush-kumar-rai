@@ -33,6 +33,13 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', apiLimiter);
 
+app.get('/', (_request, response) => {
+  response.json({
+    success: true,
+    data: { status: 'ok', service: 'Showing Day Planner API', health: '/api/health' },
+  });
+});
+
 app.get('/api/health', (_request, response) => {
   response.json({ success: true, data: { status: 'ok' } });
 });
