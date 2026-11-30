@@ -15,7 +15,7 @@ Requirements: Node.js 20.19+ (or 22.12+), npm, and a Supabase project.
 
 1. Run `npm install` from the repository root.
 2. Copy `backend/.env.example` to `backend/.env` and fill in the Supabase URL and secret key. The local `.env` is ignored by Git. `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_JWKS_URL` are documented for the supplied project setup; this app does not use them because it has no browser database access or login.
-3. Copy `frontend/.env.example` to `frontend/.env` if you need to change the API URL. The default is `http://localhost:5000/api`.
+3. Copy `frontend/.env.example` to `frontend/.env` if you need to change the API URL. The default points to the deployed backend; set `VITE_API_BASE_URL=http://localhost:5000/api` when using a local backend.
 4. In separate terminals at the repository root, run `npm run dev:backend` and `npm run dev:frontend`.
 5. Open the Vite URL printed in the frontend terminal (normally `http://localhost:5173`).
 
@@ -54,7 +54,7 @@ Use two Vercel projects connected to the same GitHub repository:
 
 1. Frontend project: set **Root Directory** to `frontend`; Vercel builds the Vite app and publishes `dist`. The included `frontend/vercel.json` rewrites SPA routes to `index.html`.
 2. Backend project: set **Root Directory** to `backend`. Vercel detects the Express app exported from `src/server.js` and serves it as a function. Set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `FRONTEND_URL` in the backend project's environment variables. Point `FRONTEND_URL` at the deployed frontend origin.
-3. Set `VITE_API_BASE_URL` on the frontend project to `https://<backend-deployment>/api`, then redeploy the frontend so Vite bakes in that URL.
+3. Set `VITE_API_BASE_URL` on the frontend project to `https://backend-beige-two-93.vercel.app/api`, then redeploy the frontend so Vite bakes in that URL.
 4. Test `/api/health`, city selection, a weather request, and a showing save/delete on the deployed URLs. Do not add the secret key to the frontend project.
 
 Vercel treats an Express app as a Function; the app is exported rather than starting a local listener in its deployed environment. See the [Express deployment guide](https://vercel.com/docs/frameworks/backend/express) and [Vite guide](https://vercel.com/docs/frameworks/frontend/vite).
