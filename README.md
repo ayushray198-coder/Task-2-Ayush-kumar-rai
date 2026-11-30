@@ -15,7 +15,7 @@ Requirements: Node.js 20.19+ (or 22.12+), npm, and a Supabase project.
 
 1. Run `npm install` from the repository root.
 2. Copy `backend/.env.example` to `backend/.env` and fill in the Supabase URL and secret key. The local `.env` is ignored by Git. `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_JWKS_URL` are documented for the supplied project setup; this app does not use them because it has no browser database access or login.
-3. Copy `frontend/.env.example` to `frontend/.env` if you need to change the API URL. The default points to the deployed backend; set `VITE_API_BASE_URL=http://localhost:5000/api` when using a local backend.
+3. The frontend API base is set in the ignored local `frontend/.env` file and defaults in the app to the deployed backend. Set `VITE_API_BASE_URL=http://localhost:5000/api` in `frontend/.env` when using a local backend.
 4. In separate terminals at the repository root, run `npm run dev:backend` and `npm run dev:frontend`.
 5. Open the Vite URL printed in the frontend terminal (normally `http://localhost:5173`).
 

@@ -12,8 +12,10 @@ export const app = express();
 if (process.env.VERCEL === '1') app.set('trust proxy', 1);
 
 const allowedFrontendOrigins = new Set(
-  (process.env.FRONTEND_URL || 'http://localhost:5173')
-    .split(',')
+  [
+    'https://frontend-lemon-eight-27.vercel.app',
+    ...(process.env.FRONTEND_URL || 'http://localhost:5173').split(','),
+  ]
     .map((origin) => origin.trim())
     .filter(Boolean),
 );
